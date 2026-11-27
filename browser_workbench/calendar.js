@@ -1,5 +1,5 @@
 import { buildOwnerColorMap, canEditLocally, getOwnerPresentation, normalizeStatus, splitOwners } from './calendar-ui.mjs';
-import { buildExportGrid, countLegendRows } from './export-calendar.mjs';
+import { buildExportGrid } from './export-calendar.mjs';
 import { buildReadonlyCalendarHtml } from './readonly-export.mjs?v=37002b3';
 
 const $ = id => document.getElementById(id);
@@ -315,16 +315,9 @@ function exportCalendar(startDate, endDate, label) {
     const grid = buildExportGrid({ events: activeEvents(), startDate, endDate });
     const scale = 2, width = 1540, margin = 54, headerHeight = 170;
     const gridWidth = width - margin * 2;
-    const names = [...new Set(activeEvents().filter(row => row.start_date <= endDate && row.end_date >= startDate).flatMap(row => splitOwners(row.owner)))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-    const legendItems = names.map(name => [name, getOwnerPresentation(name, state.ownerColors)]);
     const inRange = activeEvents().filter(row => row.start_date <= endDate && row.end_date >= startDate);
-    if (inRange.some(row => splitOwners(row.owner).length > 1)) legendItems.push(['多人合作', getOwnerPresentation('多人、合作', state.ownerColors)]);
-    if (inRange.some(row => splitOwners(row.owner).length === 0)) legendItems.push(['未指定', getOwnerPresentation('', state.ownerColors)]);
-    if (legendItems.length === 0) legendItems.push(['暂无负责人', { color: '#e7edf5' }]);
-    const measureContext = document.createElement('canvas').getContext('2d');
-    measureContext.font = '13px Segoe UI, Microsoft YaHei, sans-serif';
-    const legendRows = countLegendRows(legendItems.map(([name]) => name), { maxWidth: gridWidth, measureText: name => measureContext.measureText(name).width });
-    const legendHeight = 80 + legendRows * 22;
+    const metrics = [...$('teamMetrics').children].map(item => item.textContent);
+    const legendHeight = 55 + metrics.length * 30;
     const gridTop = headerHeight + legendHeight;
     const gridHeight = grid.weeks.reduce((sum, week) => sum + week.height, 0);
     const canvas = document.createElement('canvas');
@@ -339,18 +332,12 @@ function exportCalendar(startDate, endDate, label) {
     const gridX = margin, columnWidth = gridWidth / 7, weekdayY = gridTop + 22;
     context.font = '13px Segoe UI, Microsoft YaHei, sans-serif';
     context.textAlign = 'left';
-    let legendX = margin, legendRow = 0;
-    for (const [name, presentation] of legendItems) {
-      const itemWidth = context.measureText(name).width + 43;
-      if (legendX + itemWidth > width - margin) { legendRow += 1; legendX = margin; }
-      context.fillStyle = presentation.color; context.strokeStyle = '#0002'; context.lineWidth = 1;
-      context.beginPath(); context.roundRect(legendX, headerHeight + 45 + legendRow * 22, 15, 15, 4); context.fill(); context.stroke();
-      context.fillStyle = '#42536a'; context.fillText(name, legendX + 22, headerHeight + 58 + legendRow * 22);
-      legendX += itemWidth;
-    }
-    const statusLegendY = headerHeight + 66 + legendRows * 22;
-    context.fillStyle = '#65758b'; context.font = '600 13px Segoe UI, Microsoft YaHei, sans-serif'; context.textAlign = 'left';
-    context.fillText('○ 待办     ✓ 已完成', margin, statusLegendY);
+    context.fillStyle = '#102d57';
+    context.font = '700 19px Segoe UI, Microsoft YaHei, sans-serif';
+    context.fillText('团队核心指标（开门红一阶段）', margin, headerHeight + 23);
+    context.fillStyle = '#42536a';
+    context.font = '17px Segoe UI, Microsoft YaHei, sans-serif';
+    metrics.forEach((line, index) => canvasText(context, line, margin, headerHeight + 51 + index * 30, gridWidth));
     context.fillStyle = '#f0f3f8'; context.fillRect(gridX, gridTop, gridWidth, 34);
     const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     weekdays.forEach((day, index) => { context.fillStyle = '#738198'; context.textAlign = 'center'; context.font = '600 14px Segoe UI, Microsoft YaHei, sans-serif'; context.fillText(day, gridX + columnWidth * (index + .5), weekdayY); });
