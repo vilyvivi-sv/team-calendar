@@ -317,7 +317,7 @@ function exportCalendar(startDate, endDate, label) {
     const gridWidth = width - margin * 2;
     const inRange = activeEvents().filter(row => row.start_date <= endDate && row.end_date >= startDate);
     const metrics = [...$('teamMetrics').children].map(item => item.textContent);
-    const legendHeight = 55 + metrics.length * 30;
+    const legendHeight = 55 + metrics.length * 48;
     const gridTop = headerHeight + legendHeight;
     const gridHeight = grid.weeks.reduce((sum, week) => sum + week.height, 0);
     const canvas = document.createElement('canvas');
@@ -337,7 +337,17 @@ function exportCalendar(startDate, endDate, label) {
     context.fillText('团队核心指标（开门红一阶段）', margin, headerHeight + 23);
     context.fillStyle = '#42536a';
     context.font = '17px Segoe UI, Microsoft YaHei, sans-serif';
-    metrics.forEach((line, index) => canvasText(context, line, margin, headerHeight + 51 + index * 30, gridWidth));
+    metrics.forEach((line, index) => {
+      const y = headerHeight + 49 + index * 48;
+      const rate = metricRate(line);
+      canvasText(context, metricLabel(line, rate), margin, y, gridWidth);
+      if (rate === null) return;
+      context.fillStyle = '#e5ebf3';
+      context.fillRect(margin, y + 9, 400, 8);
+      context.fillStyle = '#225888';
+      context.fillRect(margin, y + 9, 400 * Math.min(rate / 100, 1), 8);
+      context.fillStyle = '#42536a';
+    });
     context.fillStyle = '#f0f3f8'; context.fillRect(gridX, gridTop, gridWidth, 34);
     const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     weekdays.forEach((day, index) => { context.fillStyle = '#738198'; context.textAlign = 'center'; context.font = '600 14px Segoe UI, Microsoft YaHei, sans-serif'; context.fillText(day, gridX + columnWidth * (index + .5), weekdayY); });
@@ -393,11 +403,33 @@ function getVisibleMonthRange() {
 
 const metricsStorageKey = 'spdb-team-calendar-metrics:v1';
 
+// Current and target must use the same unit before computing a rate.
+function metricRate(line) {
+  const target = line.match(/任务\s*([\d.]+)\s*(亿|万)/);
+  const current = line.match(/(?:实际|预估)\s*([\d.]+)\s*(亿|万)/);
+  if (!target || !current || target[2] !== current[2] || !(Number(target[1]) > 0)) return null;
+  const rate = Number(current[1]) / Number(target[1]) * 100;
+  return Number.isFinite(rate) ? rate : null;
+}
+
+function metricLabel(line, rate) {
+  return rate === null ? line : line + '　｜　' + (line.includes('预估') ? '预计达成率 ' : '达成率 ') + rate.toFixed(1) + '%';
+}
+
 function showTeamMetrics(value) {
   const lines = value.split('\n').map(line => line.trim()).filter(Boolean);
   $('teamMetrics').replaceChildren(...lines.map(line => {
     const item = document.createElement('p');
-    item.textContent = line;
+    const rate = metricRate(line);
+    item.textContent = metricLabel(line, rate);
+    if (rate !== null) {
+      const bar = document.createElement('progress');
+      bar.max = 100;
+      bar.value = Math.min(rate, 100);
+      bar.setAttribute('aria-label', metricLabel(line, rate));
+      bar.style.cssText = 'display:block;width:min(100%,400px);height:12px;accent-color:#225888';
+      item.append(bar);
+    }
     return item;
   }));
   $('metricsInput').value = value;
