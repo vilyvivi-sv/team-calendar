@@ -3,3 +3,11 @@
 
 .calendar-scroller{min-width:0}.calendar-scroller.is-continuous{height:min(72vh,900px);min-height:420px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-behavior:smooth}.calendar-scroller.is-continuous::-webkit-scrollbar{width:14px}.calendar-scroller.is-continuous::-webkit-scrollbar-track{background:#edf1f6;border-radius:8px}.calendar-scroller.is-continuous::-webkit-scrollbar-thumb{background:#aebbd0;border:3px solid #edf1f6;border-radius:8px}.calendar-scroller.is-continuous::-webkit-scrollbar-thumb:hover{background:#7f91ab}.fc .fc-daygrid-day-frame{height:auto;min-height:100%;overflow:visible}.fc .fc-daygrid-day-events{min-height:0;overflow:visible}.fc .fc-daygrid-event-harness{flex:none}
 @media(max-width:767px){.calendar-scroller.is-continuous{height:65vh;min-height:360px;scroll-behavior:auto}}
+
+.team-metrics{flex:1;min-width:0;color:#193252}
+.team-metrics h2{font-size:16px;margin:0 0 8px}
+.team-metrics p{margin:5px 0;line-height:1.6}
+.team-metrics details{margin-top:8px}
+.team-metrics summary{cursor:pointer;color:#52637b}
+.team-metrics form{display:grid;gap:8px;max-width:560px;margin-top:8px}
+.team-metrics textarea{width:100%;box-sizing:border-box;font:inherit}

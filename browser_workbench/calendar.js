@@ -59,25 +59,6 @@ function eventToCalendar(row) {
     backgroundColor: presentation.color, borderColor: presentation.borderColor, textColor: '#193252', extendedProps: { row } };
 }
 
-function legendItem(label, presentation) {
-  const item = document.createElement('span');
-  const swatch = document.createElement('i');
-  item.className = 'legend-item';
-  swatch.className = 'owner-swatch';
-  swatch.style.backgroundColor = presentation.color;
-  swatch.setAttribute('aria-hidden', 'true');
-  item.append(swatch, document.createTextNode(label));
-  return item;
-}
-
-function updateLegend() {
-  const names = [...new Set(activeEvents().flatMap(row => splitOwners(row.owner)))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-  const items = names.map(name => legendItem(name, getOwnerPresentation(name, state.ownerColors)));
-  if (activeEvents().some(row => splitOwners(row.owner).length > 1)) items.push(legendItem('多人合作', getOwnerPresentation('多人、合作', state.ownerColors)));
-  if (activeEvents().some(row => splitOwners(row.owner).length === 0)) items.push(legendItem('未指定', getOwnerPresentation('', state.ownerColors)));
-  $('ownerLegend').replaceChildren(...items);
-}
-
 function updateCalendar() {
   if (!state.calendar) return;
   state.calendar.removeAllEvents();
@@ -86,7 +67,7 @@ function updateCalendar() {
   const selected = $('ownerFilter').value;
   $('ownerFilter').replaceChildren(new Option('所有负责人', ''), ...names.map(name => new Option(name, name)));
   $('ownerFilter').value = names.includes(selected) ? selected : '';
-  updateLegend();
+
   $('syncStatus').textContent = `${filteredEvents().length} 项安排 · ${new Date().toLocaleTimeString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })} 已更新`;
 }
 
@@ -423,6 +404,26 @@ function getVisibleMonthRange() {
   return [first.toISOString().slice(0, 10), last.toISOString().slice(0, 10)];
 }
 
+const metricsStorageKey = 'spdb-team-calendar-metrics:v1';
+
+function showTeamMetrics(value) {
+  const lines = value.split('\n').map(line => line.trim()).filter(Boolean);
+  $('teamMetrics').replaceChildren(...lines.map(line => {
+    const item = document.createElement('p');
+    item.textContent = line;
+    return item;
+  }));
+  $('metricsInput').value = value;
+}
+
+showTeamMetrics(localStorage.getItem(metricsStorageKey) || '');
+$('metricsForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = $('metricsInput').value.trim();
+  localStorage.setItem(metricsStorageKey, value);
+  showTeamMetrics(value);
+  $('metricsEditor').open = false;
+});
 renderCalendar();
 $('prevButton').addEventListener('click', () => state.calendar.prev());
 $('nextButton').addEventListener('click', () => state.calendar.next());
