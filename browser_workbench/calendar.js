@@ -316,7 +316,7 @@ function exportCalendar(startDate, endDate, label) {
     const scale = 2, width = 1540, margin = 54, headerHeight = 170;
     const gridWidth = width - margin * 2;
     const inRange = activeEvents().filter(row => row.start_date <= endDate && row.end_date >= startDate);
-    const metrics = [...$('teamMetrics').children].map(item => item.textContent);
+    const metrics = [...$('teamMetrics').children].map(item => item.dataset.metric);
     const legendHeight = 55 + metrics.length * 48;
     const gridTop = headerHeight + legendHeight;
     const gridHeight = grid.weeks.reduce((sum, week) => sum + week.height, 0);
@@ -421,6 +421,7 @@ function showTeamMetrics(value) {
   $('teamMetrics').replaceChildren(...lines.map(line => {
     const item = document.createElement('p');
     const rate = metricRate(line);
+    item.dataset.metric = line;
     item.textContent = metricLabel(line, rate);
     if (rate !== null) {
       const bar = document.createElement('progress');
