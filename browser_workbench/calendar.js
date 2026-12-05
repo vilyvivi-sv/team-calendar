@@ -344,7 +344,7 @@ function exportCalendar(startDate, endDate, label) {
       if (rate === null) return;
       context.fillStyle = '#e5ebf3';
       context.fillRect(margin, y + 9, 400, 8);
-      context.fillStyle = '#225888';
+      context.fillStyle = metricProgressColor(rate);
       context.fillRect(margin, y + 9, 400 * Math.min(rate / 100, 1), 8);
       context.fillStyle = '#42536a';
     });
@@ -412,6 +412,10 @@ function metricRate(line) {
   return Number.isFinite(rate) ? rate : null;
 }
 
+function metricProgressColor(rate) {
+  return rate > 100 ? '#c45712' : '#225888';
+}
+
 function metricLabel(line, rate) {
   return rate === null ? line : line + '　｜　' + (line.includes('预估') ? '预计达成率 ' : '达成率 ') + rate.toFixed(1) + '%';
 }
@@ -428,7 +432,8 @@ function showTeamMetrics(value) {
       bar.max = 100;
       bar.value = Math.min(rate, 100);
       bar.setAttribute('aria-label', metricLabel(line, rate));
-      bar.style.cssText = 'display:block;width:min(100%,400px);height:12px;accent-color:#225888';
+      bar.style.cssText = 'display:block;width:min(100%,400px);height:12px';
+      bar.style.accentColor = metricProgressColor(rate);
       item.append(bar);
     }
     return item;
